@@ -22,10 +22,15 @@ _SHIPPED = "Shipped 214 lines before coffee,"
 _WORKING = "now refactoring my own refactor,"
 _BLOCKED = "blocked by a 3 a.m. commit from me asking 'who wrote this?'"
 
+# The three parts, in standup order. Every part must survive into the
+# final line: a standup status without a shipped item, current work,
+# or a blocker is not a standup status.
+_PARTS = (_SHIPPED, _WORKING, _BLOCKED)
+
 
 def build_entry() -> str:
     """Assemble the one-line standup status from its three parts."""
-    return " ".join([_SHIPPED, _WORKING, _BLOCKED])
+    return " ".join(_PARTS)
 
 
 def validate(entry: str) -> None:
@@ -39,6 +44,13 @@ def validate(entry: str) -> None:
         )
     if "#" in entry:
         raise ValueError("entry must not contain hashtags")
+    for part in _PARTS:
+        if not part.strip():
+            raise ValueError("standup part must not be empty")
+        if part not in entry:
+            raise ValueError("standup part missing from entry: %r" % part)
+    if "  " in entry:
+        raise ValueError("entry must not contain double spaces")
     entry.encode("utf-8")
 
 
